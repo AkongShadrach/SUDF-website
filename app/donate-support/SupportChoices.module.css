@@ -21,7 +21,7 @@
 .choice small { color: #66736e; font-size: 13px; line-height: 1.5; }
 .action { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; color: #1b6a50; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .action b { font-size: 20px; }
-.panel { max-width: 1120px; margin: 24px auto 0; }
+.panel { max-width: 1120px; margin: 24px auto 0; scroll-margin-top: 100px; }
 .panel :global(.section) { padding: 0; background: transparent; }
 .panel :global(.support-enquiry) { padding: 0; }
 .panel :global(.support-enquiry-copy) { display: none; }
