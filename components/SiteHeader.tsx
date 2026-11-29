@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const links = [
+const desktopLinks = [
   ["About", "/#about"],
   ["Our Work", "/#programs"],
   ["Events", "/events"],
@@ -12,17 +12,28 @@ const links = [
   ["Become a Volunteer", "/volunteer"],
 ];
 
+const mobileLinks = [
+  ["Home", "/"],
+  ["Events", "/events"],
+  ["Stories & Impact", "/field-stories"],
+  ["About Us", "/#about"],
+  ["Meet Our Team", "/team"],
+  ["Contact", "/contact"],
+];
+
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
 
+  const closeMenu = () => setOpen(false);
+
   return (
     <header className="site-header">
-      <a className="brand" href="/" aria-label="SUDF home" onClick={() => { setOpen(false); window.scrollTo(0, 0); }}>
+      <a className="brand" href="/" aria-label="SUDF home" onClick={() => { closeMenu(); window.scrollTo(0, 0); }}>
         <img className="brand-logo" src="/sudf-logo-horizontal.png" alt="Sylvester Ujong Diabetes Foundation" />
       </a>
 
       <nav className="desktop-nav" aria-label="Main navigation">
-        {links.map(([label, href]) => (
+        {desktopLinks.map(([label, href]) => (
           <a
             key={href}
             href={href}
@@ -53,17 +64,17 @@ export default function SiteHeader() {
         aria-label="Mobile navigation"
         hidden={!open}
       >
-        {links.map(([label, href]) => (
-          <a
-            key={href}
-            href={href}
-            className={label === "Become a Volunteer" ? "button button-volunteer mobile-volunteer-link" : undefined}
-            onClick={() => setOpen(false)}
-          >
+        {mobileLinks.map(([label, href]) => (
+          <a key={href} href={href} onClick={closeMenu}>
             {label}
           </a>
         ))}
-        <a className="mobile-donate-link button button-gold" href="/donate-support" onClick={() => setOpen(false)}>Donate / Support</a>
+        <a className="mobile-volunteer-link button button-volunteer" href="/volunteer" onClick={closeMenu}>
+          Become a Volunteer
+        </a>
+        <a className="mobile-donate-link button button-gold" href="/donate-support" onClick={closeMenu}>
+          Donate / Support
+        </a>
       </nav>
     </header>
   );
