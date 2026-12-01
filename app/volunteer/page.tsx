@@ -41,7 +41,7 @@ export default function VolunteerPage() {
       <section className="section volunteer-areas">
         <div className="volunteer-areas-heading">
           <p className="eyebrow">WAYS TO GET INVOLVED</p>
-          <h2>Where could you make a difference?</h2>
+          <h2>Where can you make a difference?</h2>
           <p>Choose the area that best reflects your skills or interests. The Foundation can discuss suitable opportunities during its review of your application.</p>
         </div>
         <div className="volunteer-area-grid">
