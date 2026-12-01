@@ -5,6 +5,7 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import Link from "next/link";
 import { createAdminServiceClient } from "../utils/supabase/admin";
+import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -74,9 +75,9 @@ export default async function Home() {
       <section id="home" className="hero">
         <div className="hero-copy">
           <p className="eyebrow">SYLVESTER UJONG DIABETES FOUNDATION (SUDF)</p>
-          <h1>Continuing a legacy<br />Empowering healthier lives</h1>
+          <h1 className={styles.heroHeading}>Continuing a Legacy<br /><span className={styles.heroHeadingLine}>Empowering healthier lives</span></h1>
           <p className="lead">
-            The Sylvester Ujong Diabetes Foundation (SUDF) is a non-profit organisation dedicated to transforming lives, protecting families, and building healthier communities through the prevention, early detection, management, and increased awareness of diabetes.
+            The Sylvester Ujong Diabetes Foundation (SUDF) is a non-profit organisation dedicated to transforming lives, protecting families, and building healthier communities through the prevention, early detection, management, and increased awareness on diabetes.
           </p>
           <div className="actions">
             <a className="button button-gold" href="#programs">Explore Our Work</a>
