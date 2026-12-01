@@ -10,7 +10,7 @@ const details = [
   { label: "Account number", value: "1028845987" },
 ];
 
-export default function CopyableBankDetails() {
+export default function CopyableBankDetails({ reference }: { reference: string }) {
   const [copied, setCopied] = useState<string | null>(null);
 
   async function copyValue(label: string, value: string) {
