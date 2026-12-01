@@ -43,6 +43,22 @@ export default function CopyableBankDetails({ reference }: { reference: string }
           </button>
         </div>
       ))}
+      <div className={styles.copyRow}>
+        <div className={styles.copyText}>
+          <span>Payment reference number</span>
+          <strong className={styles.accountNumber}>{reference}</strong>
+        </div>
+        <button
+          type="button"
+          className={styles.copyButton}
+          onClick={() => copyValue("Payment reference number", reference)}
+          aria-label="Copy payment reference number"
+          title={copied === "Payment reference number" ? "Copied" : "Copy payment reference number"}
+        >
+          {copied === "Payment reference number" ? <Check size={17} /> : <Copy size={17} />}
+          <span>{copied === "Payment reference number" ? "Copied" : "Copy"}</span>
+        </button>
+      </div>
     </div>
   );
 }
