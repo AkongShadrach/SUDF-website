@@ -25,6 +25,7 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
   if (!donation) notFound();
 
   const amount = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(Number(donation.amount));
+  const reference = donation.id.slice(0, 8).toUpperCase();
 
   return (
     <main className={styles.page}>
@@ -35,11 +36,11 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
           <div className={styles.headingIcon}><CheckCircle2 size={26}/></div>
           <p className={styles.eyebrow}>DONATION RECORD CREATED</p>
           <h1>Your support makes a difference.</h1>
-          <p className={styles.description}>Your donation details have been securely recorded. Choose an available payment method below when the Foundation activates its payment account.</p>
+          <p className={styles.description}>Your donation details have been securely recorded. You can complete your contribution by bank transfer using the Foundation's account details below. Online payment will be available after the payment gateway is connected.</p>
           <div className={styles.summary}>
             <span>Donation amount</span><strong>{amount}</strong>
             <span>Purpose</span><b>{donation.purpose}</b>
-            <span>Reference</span><code>{donation.id.slice(0, 8).toUpperCase()}</code>
+            <span>Reference</span><code>{reference}</code>
             <span>Current status</span><b className={styles.pending}><Clock3 size={14}/> {donation.status.replaceAll("_", " ")}</b>
           </div>
           <div className={styles.methods}>
@@ -49,10 +50,19 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
             </div>
             <div className={styles.method}>
               <Landmark size={21}/>
-              <div><strong>Bank transfer</strong><p>SUDF's verified bank details or a transaction-specific transfer account will be displayed here once confirmed.</p><span>Awaiting Foundation bank details</span></div>
+              <div>
+                <strong>Bank transfer</strong>
+                <p>Transfer the exact donation amount shown above to the Foundation's account. Use your donation reference as the transfer narration.</p>
+                <div className={styles.bankDetails}>
+                  <span>Account name</span><strong>Sylvester Ujong Diabetes Foundation</strong>
+                  <span>Bank</span><strong>UBA</strong>
+                  <span>Account number</span><strong className={styles.accountNumber}>1028845987</strong>
+                </div>
+                <span>Available now · Payment confirmation is subject to verification</span>
+              </div>
             </div>
           </div>
-          <div className={styles.notice}><ShieldCheck size={18}/><p><strong>No payment has been taken.</strong> This is a pending donation record, not a payment confirmation. Please do not transfer money to an account unless its details are published through SUDF's verified channels.</p></div>
+          <div className={styles.notice}><ShieldCheck size={18}/><p><strong>Important:</strong> Your donation remains pending until SUDF verifies the transfer. Keep your transfer receipt and quote reference <strong>{reference}</strong> if you contact the Foundation. Do not treat this page or a bank transfer receipt as an automatic payment confirmation.</p></div>
           <Link href="/donate-support" className={styles.return}>Return to SUDF website</Link>
         </section>
         <p className={styles.footer}>Sylvester Ujong Diabetes Foundation · Awareness · Prevention · Education · Support</p>
