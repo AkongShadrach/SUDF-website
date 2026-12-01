@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, CreditCard, Landmark, ShieldCheck } from "lucide-react";
 import { createAdminServiceClient } from "../../../../utils/supabase/admin";
 import styles from "./PaymentPage.module.css";
+import CopyableBankDetails from "./CopyableBankDetails";
 
 export const dynamic = "force-dynamic";
 
@@ -53,11 +54,7 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
               <div>
                 <strong>Bank transfer</strong>
                 <p>Transfer the exact donation amount shown above to the Foundation's account. Use your donation reference as the transfer narration.</p>
-                <div className={styles.bankDetails}>
-                  <span>Account name</span><strong>Sylvester Ujong Diabetes Foundation</strong>
-                  <span>Bank</span><strong>UBA</strong>
-                  <span>Account number</span><strong className={styles.accountNumber}>1028845987</strong>
-                </div>
+                <CopyableBankDetails />
                 <span>Available now · Payment confirmation is subject to verification</span>
               </div>
             </div>
