@@ -55,7 +55,6 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
                 <strong>Bank transfer</strong>
                 <p>Transfer the exact donation amount shown above to the Foundation's account. Use your donation reference as the transfer narration.</p>
                 <CopyableBankDetails />
-                <span>Available now · Payment confirmation is subject to verification</span>
               </div>
             </div>
           </div>
