@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, Fragment, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Edit3, LoaderCircle, Plus, Search, Trash2, X } from "lucide-react";
 import styles from "./AdminContentManager.module.css";
@@ -183,7 +183,7 @@ export default function AdminContentManager({ section, title, description, initi
       {formOpen && <section className={styles.formPanel}>
         <div className={styles.formHeading}><div><p className={styles.eyebrow}>{editing ? "EDIT RECORD" : "NEW RECORD"}</p><h2>{editing ? "Update content" : "Create content"}</h2></div><button className={styles.iconButton} type="button" onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
         <form onSubmit={save} className={styles.formGrid}>
-          {sectionFields.map((field) => <>
+          {sectionFields.map((field) => <Fragment key={field.name}>
             {section === "impact" && field.name === "unit" && <label key="impact-entry-type">
               <span>Entry type</span>
               <select value={String(values.entry_type ?? "contribution")} onChange={(event) => updateField("entry_type", event.target.value)}>
@@ -198,7 +198,7 @@ export default function AdminContentManager({ section, title, description, initi
               : field.type === "checkbox" ? <input type="checkbox" checked={Boolean(values[field.name])} onChange={(event) => updateField(field.name, event.target.checked)} />
               : <input type={field.type ?? "text"} required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />}
             </label>
-          </>)}
+          </Fragment>)}
           <div className={styles.formActions}><button className={styles.secondary} type="button" onClick={() => setFormOpen(false)}>Cancel</button><button className={styles.primary} type="submit" disabled={saving}>{saving ? <LoaderCircle className={styles.spin} size={17}/> : <Check size={17}/>} {saving ? "Saving…" : "Save record"}</button></div>
         </form>
       </section>}
