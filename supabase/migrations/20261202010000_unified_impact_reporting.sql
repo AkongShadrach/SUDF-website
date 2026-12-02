@@ -26,10 +26,9 @@ language plpgsql
 set search_path = public
 as $function$
 begin
-  new.metric_key := coalesce(
-    nullif(trim(new.metric_key), ''),
-    lower(regexp_replace(trim(new.metric_name), '[^a-zA-Z0-9]+', '_', 'g'))
-  );
+  -- Always derive the key from the current metric name. This also keeps
+  -- edits to an existing metric name from retaining a stale previous key.
+  new.metric_key := lower(regexp_replace(trim(new.metric_name), '[^a-zA-Z0-9]+', '_', 'g'));
   return new;
 end;
 $function$;
@@ -244,10 +243,18 @@ from public.impact_contributions
 where is_active and is_verified and metric_key = 'activities_documented'
 union all
 select 'communities_engaged',
-       count(distinct community_key)::numeric
-from public.impact_contributions
-where is_active and is_verified and source_type = 'field_story'
-  and community_key is not null;
+       (
+         select count(distinct community_key)::numeric
+         from public.impact_contributions
+         where is_active and is_verified and source_type = 'field_story'
+           and metric_key = 'activities_documented' and community_key is not null
+       )
+       + coalesce((
+         select sum(amount)
+         from public.impact_contributions
+         where is_active and is_verified and source_type = 'admin_metric'
+           and metric_key = 'communities_engaged'
+       ), 0)::numeric;
 
 revoke all on public.impact_metric_totals from anon, authenticated;
 grant select on public.impact_metric_totals to service_role;
