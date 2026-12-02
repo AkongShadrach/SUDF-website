@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Clock3, LoaderCircle, Send } from "lucide-react";
+import { CheckCircle2, Clock3, LoaderCircle } from "lucide-react";
 import styles from "./PaymentPage.module.css";
 
 export default function TransferReportButton({ donationId, reference }: { donationId: string; reference: string }) {
@@ -49,7 +49,7 @@ export default function TransferReportButton({ donationId, reference }: { donati
         <>
           <p>Already transferred your donation? Let the Foundation know so your payment can be checked.</p>
           <button type="button" onClick={() => setConfirming(true)} className={styles.reportButton}>
-            <Send size={17}/> I've Made the Transfer
+            <CheckCircle2 size={19} strokeWidth={2.5} /> I've Made the Transfer
           </button>
         </>
       ) : (
