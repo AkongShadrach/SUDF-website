@@ -8,7 +8,7 @@ import styles from "./DonationsManager.module.css";
 type Donor = { id: string; full_name: string; email: string; phone: string | null; organisation: string | null } | null;
 type Payment = { id: string; provider: string; payment_method: string | null; provider_reference: string | null; amount: number; currency: string; status: string; verified_at: string | null; created_at: string } | null;
 export type DonationRecord = {
-  id: string; donor_id: string; amount: number; currency: string; purpose: string; message: string | null;
+  id: string; donation_reference: string; donor_id: string; amount: number; currency: string; purpose: string; message: string | null;
   source: string; status: "pending" | "paid" | "failed" | "cancelled" | "pledged" | "manual_review";
   created_at: string; updated_at: string; donor: Donor; payment: Payment;
 };
@@ -39,7 +39,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
     return items.filter((item) => (filter === "all" || item.status === filter) &&
-      (!term || [item.id, item.donor?.full_name ?? "", item.donor?.email ?? "", item.donor?.organisation ?? "", item.purpose, item.payment?.provider_reference ?? ""].some((part) => part.toLowerCase().includes(term))));
+      (!term || [item.donation_reference, item.id, item.donor?.full_name ?? "", item.donor?.email ?? "", item.donor?.organisation ?? "", item.purpose, item.payment?.provider_reference ?? ""].some((part) => part.toLowerCase().includes(term))));
   }, [items, filter, query]);
 
   async function updateStatus(item: DonationRecord, status: "pledged" | "cancelled" | "manual_review") {
@@ -63,8 +63,8 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
   }
 
   function exportCsv() {
-    const columns = ["Donation reference", "Donor", "Email", "Phone", "Organisation", "Amount", "Currency", "Purpose", "Donation status", "Payment provider", "Payment status", "Payment reference", "Created at"];
-    const rows = visible.map((item) => [item.id, item.donor?.full_name ?? "", item.donor?.email ?? "", item.donor?.phone ?? "", item.donor?.organisation ?? "", item.amount, item.currency, item.purpose, item.status, item.payment?.provider ?? "", item.payment?.status ?? "", item.payment?.provider_reference ?? "", item.created_at]);
+    const columns = ["Donation reference", "Internal donation ID", "Donor", "Email", "Phone", "Organisation", "Amount", "Currency", "Purpose", "Donation status", "Payment provider", "Payment status", "Payment reference", "Created at"];
+    const rows = visible.map((item) => [item.donation_reference, item.id, item.donor?.full_name ?? "", item.donor?.email ?? "", item.donor?.phone ?? "", item.donor?.organisation ?? "", item.amount, item.currency, item.purpose, item.status, item.payment?.provider ?? "", item.payment?.status ?? "", item.payment?.provider_reference ?? "", item.created_at]);
     const quote = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [columns, ...rows].map((row) => row.map(quote).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
@@ -96,7 +96,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
           <div className={styles.tableWrap}><table className={styles.table}>
             <thead><tr><th>Donor</th><th>Amount</th><th>Purpose</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr></thead>
             <tbody>{visible.map((item) => <tr key={item.id}>
-              <td><strong>{item.donor?.full_name ?? "Donor details unavailable"}</strong><small>{item.donor?.email ?? item.id.slice(0, 8)}</small></td>
+              <td><strong>{item.donor?.full_name ?? "Donor details unavailable"}</strong><small>{item.donation_reference}</small><small>{item.donor?.email ?? ""}</small></td>
               <td className={styles.amount}>{money(item.amount, item.currency)}</td>
               <td>{item.purpose}</td>
               <td><span className={styles.paymentStatus}>{item.payment?.status ?? "Not started"}</span><small>{item.payment?.provider ?? "—"}</small></td>
@@ -111,6 +111,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
         <section className={styles.detail} role="dialog" aria-modal="true" aria-labelledby="donation-detail-title">
           <header><div><p className={styles.eyebrow}>DONATION DETAILS</p><h2 id="donation-detail-title">{selected.donor?.full_name ?? "Donor record"}</h2><p>{selected.donor?.email}</p></div><button type="button" className={styles.close} onClick={() => setSelected(null)} aria-label="Close details"><X size={19}/></button></header>
           <div className={styles.detailGrid}>
+            <div><small>Donation reference</small><b>{selected.donation_reference}</b></div>
             <div><small>Donation amount</small><strong>{money(selected.amount, selected.currency)}</strong></div>
             <div><small>Donation status</small><strong className={styles[selected.status]}>{selected.status.replaceAll("_", " ")}</strong></div>
             <div><small>Purpose</small><b>{selected.purpose}</b></div>
@@ -120,7 +121,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
             <div><small>Payment provider</small><b>{selected.payment?.provider || "Not selected"}</b></div>
             <div><small>Payment method</small><b>{selected.payment?.payment_method || "Not started"}</b></div>
             <div><small>Payment status</small><b>{selected.payment?.status || "Not started"}</b></div>
-            <div><small>Payment reference</small><b>{selected.payment?.provider_reference || "Not assigned"}</b></div>
+            <div><small>Payment provider reference</small><b>{selected.payment?.provider_reference || "Not assigned"}</b></div>
             <div><small>Created</small><b>{date(selected.created_at)}</b></div>
             <div><small>Last updated</small><b>{date(selected.updated_at)}</b></div>
           </div>
