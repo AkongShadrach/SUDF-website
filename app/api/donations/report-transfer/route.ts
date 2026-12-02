@@ -153,7 +153,7 @@ export async function POST(request: Request) {
               "",
               "Please check the SUDF UBA account and reconcile this donation in the admin dashboard.",
               `Review donation: ${dashboardUrl}`,
-            ].join("\\n"),
+            ].join("\n"),
             html: emailHtml,
           }),
         });
