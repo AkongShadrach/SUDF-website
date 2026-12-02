@@ -11,12 +11,12 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) notFound();
 
-  let donation: { id: string; amount: number; currency: string; purpose: string; status: string } | null = null;
+  let donation: { id: string; amount: number; currency: string; purpose: string; status: string; donation_reference: string } | null = null;
   try {
     const supabase = createAdminServiceClient();
     const { data } = await supabase
       .from("donations")
-      .select("id,amount,currency,purpose,status")
+      .select("id,donation_reference,amount,currency,purpose,status")
       .eq("id", id)
       .maybeSingle();
     donation = data;
@@ -26,7 +26,7 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
   if (!donation) notFound();
 
   const amount = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(Number(donation.amount));
-  const reference = donation.id.slice(0, 8).toUpperCase();
+  const reference = donation.donation_reference;
 
   return (
     <main className={styles.page}>
