@@ -3353,3 +3353,35 @@ body:has(main > .footer) {
     padding-top: 34px;
   }
 }
+
+
+/* Admin sidebar shortcut to the public SUDF website */
+.sudf-admin-public-site-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: calc(100% - 64px);
+  min-height: 42px;
+  margin: 10px 32px 20px;
+  padding: 9px 12px;
+  border: 1px solid rgba(226, 199, 91, .48);
+  border-radius: 10px;
+  color: #e2c75b;
+  background: rgba(255, 255, 255, .045);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.sudf-admin-public-site-link:hover,
+.sudf-admin-public-site-link:focus-visible {
+  border-color: #e2c75b;
+  color: #fff4bd;
+  background: rgba(255, 255, 255, .11);
+}
+.sudf-admin-public-site-link:focus-visible {
+  outline: 2px solid #e2c75b;
+  outline-offset: 3px;
+}
