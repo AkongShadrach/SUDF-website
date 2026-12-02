@@ -38,6 +38,7 @@ const fields: Record<Section, Field[]> = {
   impact: [
     { name: "metric_name", label: "Metric name", required: true },
     { name: "metric_value", label: "Value", type: "number" },
+    { name: "entry_type", label: "Entry type", type: "select", options: ["contribution", "adjustment"] },
     { name: "unit", label: "Unit (e.g. people, communities)" },
     { name: "period_start", label: "Period start", type: "date" },
     { name: "period_end", label: "Period end", type: "date" },
@@ -48,7 +49,7 @@ const fields: Record<Section, Field[]> = {
 
 function emptyValues(section: Section) {
   const values: Record<string, string | boolean> = {};
-  for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "status" ? (section === "events" ? "draft" : "draft") : "";
+  for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "entry_type" ? "contribution" : field.name === "status" ? "draft" : "";
   return values;
 }
 
