@@ -36,7 +36,7 @@ const fields: Record<Section, Field[]> = {
     { name: "status", label: "Publishing status", type: "select", options: ["draft", "published", "archived"] },
   ],
   impact: [
-    { name: "metric_name", label: "Metric name", required: true },
+    { name: "metric_name", label: "Metric name", type: "select", required: true, options: ["People reached", "People screened", "Communities engaged", "Activities documented"] },
     { name: "metric_value", label: "Value", type: "number" },
     { name: "unit", label: "Unit (e.g. people, communities)" },
     { name: "period_start", label: "Period start", type: "date" },
@@ -49,7 +49,7 @@ const fields: Record<Section, Field[]> = {
 function emptyValues(section: Section) {
   const values: Record<string, string | boolean> = {};
   for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "status" ? "draft" : "";
-  if (section === "impact") values.entry_type = "contribution";
+  if (section === "impact") { values.entry_type = "contribution"; values.adjustment_reason = ""; values.adjustment_source = ""; }
   return values;
 }
 
@@ -76,7 +76,7 @@ function makeSlug(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export default function AdminContentManager({ section, title, description, initialItems, loadError }: {
+export default function AdminContentManager({ section, title, description, initialItems, loadError, adjustmentTargets }: {
   section: Section; title: string; description: string; initialItems: Item[]; loadError: string | null;
 }) {
   const router = useRouter();
@@ -87,7 +87,7 @@ export default function AdminContentManager({ section, title, description, initi
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(loadError ? { kind: "error", text: loadError } : null);
   const [formOpen, setFormOpen] = useState(false);
-  const sectionFields = fields[section];
+  const sectionFields = fields[section];\n  const metricLabels: Record<string,string> = { "People reached":"People reached", "People screened":"People screened", "Communities engaged":"Communities reached", "Activities documented":"Activities held" };
 
   const filteredItems = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -106,7 +106,7 @@ export default function AdminContentManager({ section, title, description, initi
     setEditing(item);
     const next = emptyValues(section);
     for (const field of sectionFields) next[field.name] = toInputValue(field, item[field.name]) as string | boolean;
-    if (section === "impact") next.entry_type = String(item.entry_type ?? "contribution");
+    if (section === "impact") { next.entry_type = String(item.entry_type ?? "contribution"); next.adjustment_reason = String(item.adjustment_reason ?? ""); next.adjustment_source = item.adjusts_source_type && item.adjusts_source_id ? `${item.adjusts_source_type}:${item.adjusts_source_id}` : ""; }
     setValues(next);
     setNotice(null);
     setFormOpen(true);
@@ -178,6 +178,15 @@ export default function AdminContentManager({ section, title, description, initi
         <button className={styles.primary} onClick={startNew}><Plus size={17}/> Add new</button>
       </div>
 
+      {section === "impact" && <section className={styles.listPanel}>
+        <div className={styles.listHeading}><div><h2>Available impact metrics</h2><p>Use these exact categories when recording contributions or corrections.</p></div></div>
+        <div className={styles.metricGuide}>
+          <div><strong>People reached</strong><span>Number of people reached through SUDF activities</span></div>
+          <div><strong>People screened</strong><span>Number of people screened for diabetes</span></div>
+          <div><strong>Communities reached</strong><span>Distinct communities engaged by SUDF</span></div>
+          <div><strong>Activities held</strong><span>Documented outreach or programme activities</span></div>
+        </div>
+      </section>}
       {notice && <div className={notice.kind === "error" ? styles.error : styles.success} role="status">{notice.text}</div>}
 
       {formOpen && <section className={styles.formPanel}>
@@ -196,16 +205,30 @@ export default function AdminContentManager({ section, title, description, initi
                   <option value="adjustment">Adjustment</option>
                 </select>
               </label>
-              <p className={styles.wide} data-impact-form-build="impact-entry-type-v2" style={{fontSize:"0.72rem", color:"#748078", margin:0}}>
-                Impact form build: impact-entry-type-v2
+              <p className={styles.wide} data-impact-form-build="impact-entry-type-v3" style={{fontSize:"0.72rem", color:"#748078", margin:0}}>
+                Impact form build: impact-entry-type-v3
               </p>
             </>
           )}
+          {section === "impact" && values.entry_type === "adjustment" && <>
+            <label className={styles.wide}>
+              <span>Original impact record to correct *</span>
+              <select required value={String(values.adjustment_source ?? "")} onChange={(event) => updateField("adjustment_source", event.target.value)}>
+                <option value="">Select the original record</option>
+                {(adjustmentTargets?.adminMetrics ?? []).map(item => <option key={`admin_metric:${item.id}`} value={`admin_metric:${item.id}`}>Admin record — {item.metric_name} ({item.metric_value ?? "—"} {item.unit ?? ""}){item.verified ? " · verified" : " · unverified"}</option>)}
+                {(adjustmentTargets?.fieldStories ?? []).map(item => <option key={`field_story:${item.id}`} value={`field_story:${item.id}`}>Field story — {item.title} ({item.activity_date ?? "undated"})</option>)}
+              </select>
+            </label>
+            <label className={styles.wide}>
+              <span>Adjustment reason *</span>
+              <textarea required rows={3} value={String(values.adjustment_reason ?? "")} onChange={(event) => updateField("adjustment_reason", event.target.value)} placeholder="Explain why this original record needs correction." />
+            </label>
+          </>}
           {sectionFields.map((field) => <Fragment key={field.name}>
             <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
             <span>{field.label}{field.required ? " *" : ""}</span>
             {field.type === "textarea" ? <textarea required={field.required} rows={5} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />
-              : field.type === "select" ? <select value={String(values[field.name] ?? "draft")} onChange={(event) => updateField(field.name, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{option.replaceAll("_", " ")}</option>)}</select>
+              : field.type === "select" ? <select value={String(values[field.name] ?? "draft")} onChange={(event) => updateField(field.name, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{field.name === "metric_name" ? metricLabels[option] ?? option : option.replaceAll("_", " ")}</option>)}</select>
               : field.type === "checkbox" ? <input type="checkbox" checked={Boolean(values[field.name])} onChange={(event) => updateField(field.name, event.target.checked)} />
               : <input type={field.type ?? "text"} required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />}
             </label>
