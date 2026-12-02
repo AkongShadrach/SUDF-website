@@ -13,7 +13,7 @@ export type DonationRecord = {
   created_at: string; updated_at: string; donor: Donor; payment: Payment;
 };
 
-const filters = ["all", "pending", "paid", "pledged", "manual_review", "failed", "cancelled"] as const;
+const filters = ["all", "pending", "reported", "paid", "pledged", "manual_review", "failed", "cancelled"] as const;
 type Filter = typeof filters[number];
 const money = (value: number, currency = "NGN") => new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(value || 0));
 const date = (value: string) => new Date(value).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
@@ -41,7 +41,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return items.filter((item) => (filter === "all" || item.status === filter) &&
+    return items.filter((item) => (filter === "all" || (filter === "reported" ? item.payment?.status === "under_review" : item.status === filter)) &&
       (!term || [item.donation_reference, item.id, item.donor?.full_name ?? "", item.donor?.email ?? "", item.donor?.organisation ?? "", item.purpose, item.payment?.provider_reference ?? ""].some((part) => part.toLowerCase().includes(term))));
   }, [items, filter, query]);
 
@@ -113,7 +113,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
           <div><h2>Donation register</h2><p>{visible.length} of {items.length} records</p></div>
           <label className={styles.search}><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search donor, email or reference"/></label>
         </div>
-        <div className={styles.filters}>{filters.map((key) => <button type="button" key={key} onClick={() => setFilter(key)} className={filter === key ? styles.filterActive : styles.filter}>{key === "all" ? "All" : key.replaceAll("_", " ")}</button>)}</div>
+        <div className={styles.filters}>{filters.map((key) => <button type="button" key={key} onClick={() => setFilter(key)} className={filter === key ? styles.filterActive : styles.filter}>{key === "all" ? "All" : key === "reported" ? "Transfer reported" : key.replaceAll("_", " ")}</button>)}</div>
         {visible.length === 0 ? <div className={styles.empty}><Wallet size={30}/><strong>{items.length ? "No matching donations" : "No donation records yet"}</strong><p>{items.length ? "Try a different search or status filter." : "New donations submitted through the public website will appear here."}</p></div> :
           <div className={styles.tableWrap}><table className={styles.table}>
             <thead><tr><th>Donor</th><th>Amount</th><th>Purpose</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr></thead>
@@ -121,7 +121,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
               <td><strong>{item.donor?.full_name ?? "Donor details unavailable"}</strong><small>{item.donation_reference}</small><small>{item.donor?.email ?? ""}</small></td>
               <td className={styles.amount}>{money(item.amount, item.currency)}</td>
               <td>{item.purpose}</td>
-              <td><span className={styles.paymentStatus}>{item.payment?.status ?? "Not started"}</span><small>{item.payment?.provider ?? "—"}</small></td>
+              <td><span className={item.payment?.status === "under_review" ? styles.reportedPayment : styles.paymentStatus}>{item.payment?.status === "under_review" ? "Transfer reported" : item.payment?.status ?? "Not started"}</span><small>{item.payment?.provider ?? "—"}</small></td>
               <td><span className={styles[item.status]}>{item.status.replaceAll("_", " ")}</span></td>
               <td><span className={styles.date}><CalendarDays size={13}/>{new Date(item.created_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}</span></td>
               <td><button type="button" className={styles.view} onClick={() => setSelected(item)} aria-label={`View donation from ${item.donor?.full_name ?? "donor"}`}><Eye size={16}/></button></td>
@@ -142,7 +142,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
             <div><small>Organisation</small><b>{selected.donor?.organisation || "Individual donor"}</b></div>
             <div><small>Payment provider</small><b>{selected.payment?.provider || "Not selected"}</b></div>
             <div><small>Payment method</small><b>{selected.payment?.payment_method || "Not started"}</b></div>
-            <div><small>Payment status</small><b>{selected.payment?.status || "Not started"}</b></div>
+            <div><small>Payment status</small><b>{selected.payment?.status === "under_review" ? "Transfer reported — awaiting verification" : selected.payment?.status || "Not started"}</b></div>
             <div><small>Payment provider reference</small><b>{selected.payment?.provider_reference || "Not assigned"}</b></div>
             <div><small>Created</small><b>{date(selected.created_at)}</b></div>
             <div><small>Last updated</small><b>{date(selected.updated_at)}</b></div>
