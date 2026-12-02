@@ -59,7 +59,7 @@ create table if not exists public.donation_receipts (
 
 create index if not exists donors_email_idx on public.donors (email);
 alter table public.donations add column if not exists donation_reference text;
-update public.donations set donation_reference = 'SUDF-' || upper(substr(replace(id::text, '-', ''), 1, 8)) where donation_reference is null;
+update public.donations set donation_reference = upper(substr(id::text, 1, 8)) where donation_reference is null;
 alter table public.donations alter column donation_reference set default ('SUDF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)));
 alter table public.donations alter column donation_reference set not null;
 create unique index if not exists donations_donation_reference_uidx on public.donations (donation_reference);
