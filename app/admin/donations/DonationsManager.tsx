@@ -26,6 +26,9 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
   const [selected, setSelected] = useState<DonationRecord | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(loadError || relatedError);
+  const [bankReference, setBankReference] = useState("");
+  const [amountReceived, setAmountReceived] = useState("");
+  const [reconciliationNote, setReconciliationNote] = useState("");
 
   const stats = useMemo(() => ({
     total: items.length,
@@ -60,6 +63,25 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
     } finally {
       setBusy(null);
     }
+  }
+
+  async function confirmBankPayment(item: DonationRecord) {
+    setBusy(item.id);
+    setFeedback(null);
+    try {
+      const response = await fetch("/api/admin/donations", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id, action: "confirm_payment", bankReference, amountReceived, note: reconciliationNote }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Payment could not be verified.");
+      setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: "paid", updated_at: result.item.updated_at, payment: result.payment } : entry));
+      setSelected((current) => current?.id === item.id ? { ...current, status: "paid", updated_at: result.item.updated_at, payment: result.payment } : current);
+      setBankReference(""); setAmountReceived(""); setReconciliationNote("");
+      router.refresh();
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Something went wrong.");
+    } finally { setBusy(null); }
   }
 
   function exportCsv() {
@@ -126,10 +148,18 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
             <div><small>Last updated</small><b>{date(selected.updated_at)}</b></div>
           </div>
           {selected.message && <div className={styles.message}>{selected.message}</div>}
+          {selected.status !== "paid" && selected.status !== "cancelled" && (selected.payment?.provider === "manual_bank" || !selected.payment) && <section className={styles.reconcile}>
+            <h3>Verify bank transfer</h3>
+            <p>Check the Foundation's bank account first. The received amount must match the donation amount before confirmation.</p>
+            <label>Bank transaction reference<input value={bankReference} onChange={(event) => setBankReference(event.target.value)} placeholder="Enter teller or bank transaction reference" maxLength={120}/></label>
+            <label>Amount received (NGN)<input type="number" min="0.01" step="0.01" value={amountReceived} onChange={(event) => setAmountReceived(event.target.value)} placeholder={String(selected.amount)}/></label>
+            <label>Reconciliation note (optional)<textarea value={reconciliationNote} onChange={(event) => setReconciliationNote(event.target.value)} placeholder="e.g. Matched against UBA statement" rows={2}/></label>
+            <button type="button" className={styles.primary} disabled={busy === selected.id || !bankReference.trim() || !amountReceived} onClick={() => void confirmBankPayment(selected)}> <CheckCircle2 size={16}/> Confirm payment received</button>
+          </section>}
           <div className={styles.actions}>
-            {selected.status === "pending" && <button type="button" className={styles.primary} disabled={busy === selected.id} onClick={() => void updateStatus(selected, "pledged")}>Mark as pledged</button>}
-            {selected.status !== "cancelled" && selected.status !== "paid" && <button type="button" className={styles.secondary} disabled={busy === selected.id} onClick={() => void updateStatus(selected, "manual_review")}>Flag for review</button>}
-            {selected.status !== "cancelled" && selected.status !== "paid" && <button type="button" className={styles.danger} disabled={busy === selected.id} onClick={() => void updateStatus(selected, "cancelled")}>Cancel record</button>}
+            {selected.status === "pending" && <button type="button" className={styles.secondary} disabled={busy === selected.id} onClick={() => void updateStatus(selected, "pledged")}>Mark as pledged</button>}
+            {selected.status !== "cancelled" && selected.status !== "paid" && <button type="button" className={styles.secondary} disabled={busy === selected.id} onClick={() => void updateStatus(selected, "manual_review")}>Flag for investigation</button>}
+            {selected.status !== "cancelled" && selected.status !== "paid" && <button type="button" className={styles.danger} disabled={busy === selected.id} onClick={() => void updateStatus(selected, "cancelled")}>Cancel donation</button>}
             <button type="button" className={styles.secondary} onClick={() => setSelected(null)}>Close</button>
           </div>
         </section>
