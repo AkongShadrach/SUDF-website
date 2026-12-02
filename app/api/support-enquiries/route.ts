@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
       const safeType = escapeHtml(supportType);
       const safeArea = escapeHtml(supportArea);
       const safeAmount = escapeHtml(indicativeAmount || "Not specified");
-      const safeMessage = escapeHtml(message || "No additional message provided.").replace(/\\n/g, "<br>");
+      const safeMessage = escapeHtml(message || "No additional message provided.").replace(/\n/g, "<br>");
       const dashboardUrl = new URL("/admin/support", request.url).toString();
       const emailHtml = [
         '<div style="margin:0;padding:32px 12px;background:#f3f6f3;font-family:Arial,Helvetica,sans-serif;color:#24352d;">',
