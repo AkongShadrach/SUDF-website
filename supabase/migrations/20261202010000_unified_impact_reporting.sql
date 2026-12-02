@@ -19,6 +19,26 @@ where metric_key is null;
 alter table public.impact_metrics
   alter column metric_key set not null;
 
+-- Derive a stable key from the current admin form's metric name.
+create or replace function public.normalise_impact_metric_key()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  new.metric_key := coalesce(
+    nullif(trim(new.metric_key), ''),
+    lower(regexp_replace(trim(new.metric_name), '[^a-zA-Z0-9]+', '_', 'g'))
+  );
+  return new;
+end;
+$;
+
+drop trigger if exists impact_metrics_normalise_key on public.impact_metrics;
+create trigger impact_metrics_normalise_key
+before insert or update of metric_name, metric_key on public.impact_metrics
+for each row execute function public.normalise_impact_metric_key();
+
 create table if not exists public.impact_contributions (
   id uuid primary key default gen_random_uuid(),
   metric_key text not null,
