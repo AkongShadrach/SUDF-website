@@ -53,6 +53,7 @@ export async function POST(request: Request) {
     const amountText = typeof body.amount === "string" ? body.amount.trim().replace(/,/g, "") : String(body.amount ?? "");
     const amount = Number(amountText);
     const idempotencyKey = clean(body.idempotencyKey, 36);
+    const supportEnquiryId = clean(body.supportEnquiryId, 36);
 
     if (!fullName || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Please provide your name and a valid email address." }, { status: 400 });
@@ -62,6 +63,9 @@ export async function POST(request: Request) {
     }
     if (!/^\d{1,12}(\.\d{1,2})?$/.test(amountText) || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
       return NextResponse.json({ error: "Enter a valid donation amount in Naira." }, { status: 400 });
+    }
+    if (supportEnquiryId && !validUuid(supportEnquiryId)) {
+      return NextResponse.json({ error: "Invalid support enquiry reference. Please try again." }, { status: 400 });
     }
     if (idempotencyKey && !validUuid(idempotencyKey)) {
       return NextResponse.json({ error: "Invalid submission reference. Please refresh and try again." }, { status: 400 });
@@ -79,6 +83,15 @@ export async function POST(request: Request) {
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    async function linkSupportEnquiry(donationId: string) {
+      if (!supportEnquiryId) return;
+      const { error } = await supabase.from("support_enquiries")
+        .update({ donation_id: donationId })
+        .eq("id", supportEnquiryId)
+        .eq("email", email);
+      if (error) console.error("SUDF support enquiry donation link failed:", error.message);
+    }
 
     const { data: donor, error: donorError } = await supabase
       .from("donors")
@@ -126,6 +139,7 @@ export async function POST(request: Request) {
           });
           if (retryPaymentError) console.error("SUDF retry bank payment record failed:", retryPaymentError.message);
         }
+        await linkSupportEnquiry(existing.id);
         return NextResponse.json({ ok: true, donation: existing, nextUrl: `/donate-support/payment/${existing.id}` });
       }
     }
@@ -149,6 +163,8 @@ export async function POST(request: Request) {
     if (paymentError) {
       console.error("SUDF initial bank payment record failed:", paymentError.message);
     }
+
+    await linkSupportEnquiry(donation.id);
 
     return NextResponse.json({
       ok: true,
