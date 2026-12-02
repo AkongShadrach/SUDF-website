@@ -183,14 +183,25 @@ export default function AdminContentManager({ section, title, description, initi
       {formOpen && <section className={styles.formPanel}>
         <div className={styles.formHeading}><div><p className={styles.eyebrow}>{editing ? "EDIT RECORD" : "NEW RECORD"}</p><h2>{editing ? "Update content" : "Create content"}</h2></div><button className={styles.iconButton} type="button" onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
         <form onSubmit={save} className={styles.formGrid}>
+          {section === "impact" && (
+            <>
+              <label>
+                <span>Entry type</span>
+                <select
+                  name="entry_type"
+                  value={String(values.entry_type ?? "contribution")}
+                  onChange={(event) => updateField("entry_type", event.target.value)}
+                >
+                  <option value="contribution">Contribution</option>
+                  <option value="adjustment">Adjustment</option>
+                </select>
+              </label>
+              <p className={styles.wide} data-impact-form-build="impact-entry-type-v2" style={{fontSize:"0.72rem", color:"#748078", margin:0}}>
+                Impact form build: impact-entry-type-v2
+              </p>
+            </>
+          )}
           {sectionFields.map((field) => <Fragment key={field.name}>
-            {section === "impact" && field.name === "unit" && <label key="impact-entry-type">
-              <span>Entry type</span>
-              <select value={String(values.entry_type ?? "contribution")} onChange={(event) => updateField("entry_type", event.target.value)}>
-                <option value="contribution">Contribution</option>
-                <option value="adjustment">Adjustment</option>
-              </select>
-            </label>}
             <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
             <span>{field.label}{field.required ? " *" : ""}</span>
             {field.type === "textarea" ? <textarea required={field.required} rows={5} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />
