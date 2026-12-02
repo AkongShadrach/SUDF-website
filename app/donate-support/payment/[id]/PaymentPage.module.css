@@ -11,3 +11,5 @@
 @media(max-width:520px){.page{padding:24px 14px 40px}.summary{grid-template-columns:1fr;gap:6px}.summary span:not(:first-child){margin-top:9px}.summary strong{font-size:21px}}
 
 .copyRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e7ece8}.copyRow:last-child{border-bottom:0}.copyText{display:grid;gap:5px;min-width:0}.copyText span{margin-top:0}.copyText strong{overflow-wrap:anywhere}.copyButton{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid #cbd9d0;border-radius:9px;background:#fff;color:#176b4c;font:700 11px inherit;cursor:pointer}.copyButton:focus-visible{outline:2px solid #176b4c;outline-offset:2px}
+
+.transferNarrationHint{margin:5px 0 0;color:#c62828;font-size:11px;font-weight:700;line-height:1.4;letter-spacing:.01em}
