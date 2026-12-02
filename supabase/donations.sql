@@ -18,7 +18,7 @@ create table if not exists public.donors (
 create table if not exists public.donations (
   id uuid primary key default gen_random_uuid(),
   donor_id uuid not null references public.donors(id) on delete restrict,
-  donation_reference text not null unique default ('SUDF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))),
+  donation_reference text not null unique default ('SUDF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12))),
   amount numeric(14,2) not null check (amount > 0),
   currency text not null default 'NGN' check (currency = 'NGN'),
   purpose text not null default 'General support',
@@ -59,7 +59,7 @@ create table if not exists public.donation_receipts (
 
 create index if not exists donors_email_idx on public.donors (email);
 alter table public.donations add column if not exists donation_reference text;
-update public.donations set donation_reference = upper(substr(id::text, 1, 8)) where donation_reference is null;
+update public.donations set donation_reference = 'SUDF-' || upper(substr(replace(id::text, '-', ''), 1, 12)) where donation_reference is null or btrim(donation_reference) = '';
 alter table public.donations alter column donation_reference set default ('SUDF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)));
 alter table public.donations alter column donation_reference set not null;
 create unique index if not exists donations_donation_reference_uidx on public.donations (donation_reference);
