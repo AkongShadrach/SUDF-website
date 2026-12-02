@@ -3,3 +3,6 @@
 .reconcile{display:grid;gap:12px;padding:18px;border:1px solid #e5e8e2;border-radius:16px;background:#f8faf6}.reconcile h3{margin:0;color:#244b3b;font-size:1rem}.reconcile p{margin:0;color:#748078;font-size:.82rem;line-height:1.55}.reconcile label{display:grid;gap:6px;color:#526258;font-size:.78rem;font-weight:700}.reconcile input,.reconcile textarea{width:100%;box-sizing:border-box;border:1px solid #dce4dd;border-radius:10px;padding:11px 12px;background:#fff;color:#203b31;font:inherit;font-size:.88rem;min-width:0}.reconcile input:focus,.reconcile textarea:focus{outline:2px solid #b6cba9;outline-offset:1px}.reconcile button{justify-self:start}@media(max-width:680px){.reconcile button{width:100%}}
 
 .reportedPayment{display:inline-block;border-radius:999px;padding:5px 9px;background:#fff3dc;color:#85611d;font-size:.68rem;font-weight:800;white-space:nowrap}
+
+.pledgeFormActions{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:680px){.pledgeFormActions{display:grid}.pledgeFormActions button{width:100%}}
