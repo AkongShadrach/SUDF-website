@@ -87,7 +87,8 @@ export default function AdminContentManager({ section, title, description, initi
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(loadError ? { kind: "error", text: loadError } : null);
   const [formOpen, setFormOpen] = useState(false);
-  const sectionFields = fields[section];\n  const metricLabels: Record<string,string> = { "People reached":"People reached", "People screened":"People screened", "Communities engaged":"Communities reached", "Activities documented":"Activities held" };
+  const sectionFields = fields[section];
+  const metricLabels: Record<string,string> = { "People reached":"People reached", "People screened":"People screened", "Communities engaged":"Communities reached", "Activities documented":"Activities held" };
 
   const filteredItems = useMemo(() => {
     const term = query.trim().toLowerCase();
