@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Edit3, LoaderCircle, Plus, Search, Trash2, X } from "lucide-react";
 import styles from "./AdminContentManager.module.css";
@@ -36,7 +36,7 @@ const fields: Record<Section, Field[]> = {
     { name: "status", label: "Publishing status", type: "select", options: ["draft", "published", "archived"] },
   ],
   impact: [
-    { name: "metric_name", label: "Metric name", required: true },
+    { name: "metric_name", label: "Metric name", type: "select", required: true, options: ["People reached", "People screened", "Communities engaged", "Activities documented"] },
     { name: "metric_value", label: "Value", type: "number" },
     { name: "unit", label: "Unit (e.g. people, communities)" },
     { name: "period_start", label: "Period start", type: "date" },
@@ -48,7 +48,8 @@ const fields: Record<Section, Field[]> = {
 
 function emptyValues(section: Section) {
   const values: Record<string, string | boolean> = {};
-  for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "status" ? (section === "events" ? "draft" : "draft") : "";
+  for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "status" ? "draft" : "";
+  if (section === "impact") { values.entry_type = "contribution"; values.adjustment_reason = ""; values.adjustment_source = ""; }
   return values;
 }
 
@@ -75,8 +76,14 @@ function makeSlug(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export default function AdminContentManager({ section, title, description, initialItems, loadError }: {
+type AdjustmentTargets = {
+  adminMetrics: Array<{ id: string; metric_name: string; metric_value: number | null; unit: string | null; entry_type: string; verified: boolean; period_end: string | null }>;
+  fieldStories: Array<{ id: string; title: string; people_reached: number | null; people_screened: number | null; activity_date: string | null; status: string }>;
+};
+
+export default function AdminContentManager({ section, title, description, initialItems, loadError, adjustmentTargets }: {
   section: Section; title: string; description: string; initialItems: Item[]; loadError: string | null;
+  adjustmentTargets?: AdjustmentTargets;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
@@ -86,7 +93,21 @@ export default function AdminContentManager({ section, title, description, initi
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(loadError ? { kind: "error", text: loadError } : null);
   const [formOpen, setFormOpen] = useState(false);
+  const formPanelRef = useRef<HTMLElement | null>(null);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
   const sectionFields = fields[section];
+
+  useEffect(() => {
+    if (!formOpen) return;
+    formPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [formOpen]);
+
+  useEffect(() => {
+    if (notice?.kind !== "error") return;
+    noticeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [notice]);
+
+  const metricLabels: Record<string,string> = { "People reached":"People reached", "People screened":"People screened", "Communities engaged":"Communities reached", "Activities documented":"Activities held" };
 
   const filteredItems = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -105,6 +126,7 @@ export default function AdminContentManager({ section, title, description, initi
     setEditing(item);
     const next = emptyValues(section);
     for (const field of sectionFields) next[field.name] = toInputValue(field, item[field.name]) as string | boolean;
+    if (section === "impact") { next.entry_type = String(item.entry_type ?? "contribution"); next.adjustment_reason = String(item.adjustment_reason ?? ""); next.adjustment_source = item.adjusts_source_type && item.adjusts_source_id ? `${item.adjusts_source_type}:${item.adjusts_source_id}` : ""; }
     setValues(next);
     setNotice(null);
     setFormOpen(true);
@@ -176,18 +198,61 @@ export default function AdminContentManager({ section, title, description, initi
         <button className={styles.primary} onClick={startNew}><Plus size={17}/> Add new</button>
       </div>
 
-      {notice && <div className={notice.kind === "error" ? styles.error : styles.success} role="status">{notice.text}</div>}
+      {section === "impact" && <section className={styles.listPanel}>
+        <div className={styles.listHeading}><div><h2>Available impact metrics</h2><p>Use these exact categories when recording contributions or corrections.</p></div></div>
+        <div className={styles.metricGuide}>
+          <div><strong>People reached</strong><span>Number of people reached through SUDF activities</span></div>
+          <div><strong>People screened</strong><span>Number of people screened for diabetes</span></div>
+          <div><strong>Communities reached</strong><span>Distinct communities engaged by SUDF</span></div>
+          <div><strong>Activities held</strong><span>Documented outreach or programme activities</span></div>
+        </div>
+      </section>}
+      {notice && <div ref={noticeRef} className={notice.kind === "error" ? styles.error : styles.success} role="status">{notice.text}</div>}
 
-      {formOpen && <section className={styles.formPanel}>
+      {formOpen && <section ref={formPanelRef} className={styles.formPanel} style={{ scrollMarginTop: "24px" }}>
         <div className={styles.formHeading}><div><p className={styles.eyebrow}>{editing ? "EDIT RECORD" : "NEW RECORD"}</p><h2>{editing ? "Update content" : "Create content"}</h2></div><button className={styles.iconButton} type="button" onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
         <form onSubmit={save} className={styles.formGrid}>
-          {sectionFields.map((field) => <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
+          {section === "impact" && (
+            <>
+              <label>
+                <span>Entry type</span>
+                <select
+                  name="entry_type"
+                  value={String(values.entry_type ?? "contribution")}
+                  onChange={(event) => updateField("entry_type", event.target.value)}
+                >
+                  <option value="contribution">Contribution</option>
+                  <option value="adjustment">Adjustment</option>
+                </select>
+              </label>
+              <p className={styles.wide} data-impact-form-build="impact-entry-type-v3" style={{fontSize:"0.72rem", color:"#748078", margin:0}}>
+                Impact form build: impact-entry-type-v3
+              </p>
+            </>
+          )}
+          {section === "impact" && values.entry_type === "adjustment" && <>
+            <label className={styles.wide}>
+              <span>Original impact record to correct *</span>
+              <select required value={String(values.adjustment_source ?? "")} onChange={(event) => updateField("adjustment_source", event.target.value)}>
+                <option value="">Select the original record</option>
+                {(adjustmentTargets?.adminMetrics ?? []).map(item => <option key={`admin_metric:${item.id}`} value={`admin_metric:${item.id}`}>Admin record — {item.metric_name} ({item.metric_value ?? "—"} {item.unit ?? ""}){item.verified ? " · verified" : " · unverified"}</option>)}
+                {(adjustmentTargets?.fieldStories ?? []).map(item => <option key={`field_story:${item.id}`} value={`field_story:${item.id}`}>Field story — {item.title} ({item.activity_date ?? "undated"})</option>)}
+              </select>
+            </label>
+            <label className={styles.wide}>
+              <span>Adjustment reason *</span>
+              <textarea required rows={3} value={String(values.adjustment_reason ?? "")} onChange={(event) => updateField("adjustment_reason", event.target.value)} placeholder="Explain why this original record needs correction." />
+            </label>
+          </>}
+          {sectionFields.map((field) => <Fragment key={field.name}>
+            <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
             <span>{field.label}{field.required ? " *" : ""}</span>
             {field.type === "textarea" ? <textarea required={field.required} rows={5} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />
-              : field.type === "select" ? <select value={String(values[field.name] ?? "draft")} onChange={(event) => updateField(field.name, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{option.replaceAll("_", " ")}</option>)}</select>
+              : field.type === "select" ? <select required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)}>{field.required && <option value="">Select {field.label.toLowerCase()}</option>}{field.options?.map((option) => <option key={option} value={option}>{field.name === "metric_name" ? metricLabels[option] ?? option : option.replaceAll("_", " ")}</option>)}</select>
               : field.type === "checkbox" ? <input type="checkbox" checked={Boolean(values[field.name])} onChange={(event) => updateField(field.name, event.target.checked)} />
               : <input type={field.type ?? "text"} required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />}
-          </label>)}
+            </label>
+          </Fragment>)}
           <div className={styles.formActions}><button className={styles.secondary} type="button" onClick={() => setFormOpen(false)}>Cancel</button><button className={styles.primary} type="submit" disabled={saving}>{saving ? <LoaderCircle className={styles.spin} size={17}/> : <Check size={17}/>} {saving ? "Saving…" : "Save record"}</button></div>
         </form>
       </section>}
