@@ -38,7 +38,6 @@ const fields: Record<Section, Field[]> = {
   impact: [
     { name: "metric_name", label: "Metric name", required: true },
     { name: "metric_value", label: "Value", type: "number" },
-    { name: "entry_type", label: "Entry type", type: "select", options: ["contribution", "adjustment"] },
     { name: "unit", label: "Unit (e.g. people, communities)" },
     { name: "period_start", label: "Period start", type: "date" },
     { name: "period_end", label: "Period end", type: "date" },
@@ -49,7 +48,8 @@ const fields: Record<Section, Field[]> = {
 
 function emptyValues(section: Section) {
   const values: Record<string, string | boolean> = {};
-  for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "entry_type" ? "contribution" : field.name === "status" ? "draft" : "";
+  for (const field of fields[section]) values[field.name] = field.type === "checkbox" ? false : field.name === "status" ? "draft" : "";
+  if (section === "impact") values.entry_type = "contribution";
   return values;
 }
 
@@ -106,6 +106,7 @@ export default function AdminContentManager({ section, title, description, initi
     setEditing(item);
     const next = emptyValues(section);
     for (const field of sectionFields) next[field.name] = toInputValue(field, item[field.name]) as string | boolean;
+    if (section === "impact") next.entry_type = String(item.entry_type ?? "contribution");
     setValues(next);
     setNotice(null);
     setFormOpen(true);
@@ -182,13 +183,22 @@ export default function AdminContentManager({ section, title, description, initi
       {formOpen && <section className={styles.formPanel}>
         <div className={styles.formHeading}><div><p className={styles.eyebrow}>{editing ? "EDIT RECORD" : "NEW RECORD"}</p><h2>{editing ? "Update content" : "Create content"}</h2></div><button className={styles.iconButton} type="button" onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
         <form onSubmit={save} className={styles.formGrid}>
-          {sectionFields.map((field) => <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
+          {sectionFields.map((field) => <>
+            {section === "impact" && field.name === "unit" && <label key="impact-entry-type">
+              <span>Entry type</span>
+              <select value={String(values.entry_type ?? "contribution")} onChange={(event) => updateField("entry_type", event.target.value)}>
+                <option value="contribution">Contribution</option>
+                <option value="adjustment">Adjustment</option>
+              </select>
+            </label>}
+            <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
             <span>{field.label}{field.required ? " *" : ""}</span>
             {field.type === "textarea" ? <textarea required={field.required} rows={5} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />
               : field.type === "select" ? <select value={String(values[field.name] ?? "draft")} onChange={(event) => updateField(field.name, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{option.replaceAll("_", " ")}</option>)}</select>
               : field.type === "checkbox" ? <input type="checkbox" checked={Boolean(values[field.name])} onChange={(event) => updateField(field.name, event.target.checked)} />
               : <input type={field.type ?? "text"} required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />}
-          </label>)}
+            </label>
+          </>)}
           <div className={styles.formActions}><button className={styles.secondary} type="button" onClick={() => setFormOpen(false)}>Cancel</button><button className={styles.primary} type="submit" disabled={saving}>{saving ? <LoaderCircle className={styles.spin} size={17}/> : <Check size={17}/>} {saving ? "Saving…" : "Save record"}</button></div>
         </form>
       </section>}
