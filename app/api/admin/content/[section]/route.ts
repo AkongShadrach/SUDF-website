@@ -58,15 +58,15 @@ async function validateAdjustment(supabase: ReturnType<typeof createAdminService
   const metricKey = canonicalMetricKey(String(values.metric_name ?? ""));
   let label = "";
   if (sourceType === "admin_metric") {
-    const { data, error } = await supabase.from("impact_metrics").select("id, metric_name").eq("id", sourceId).single();
+    const { data, error } = await supabase.from("impact_metrics").select("id, metric_name, verified, metric_value").eq("id", sourceId).single();
     if (error || !data) return "The selected original admin impact record could not be found.";
-    if (canonicalMetricKey(data.metric_name) !== metricKey) return "Choose an original record for the same impact metric.";
+    if (!data.verified || data.metric_value == null) return "Choose a verified original impact record that contributes to the published total.";\n    if (canonicalMetricKey(data.metric_name) !== metricKey) return "Choose an original record for the same impact metric.";
     label = data.metric_name;
   } else {
     if (metricKey === "communities_engaged") return "Community totals are location-based. Select an admin impact record for a community adjustment.";
-    const { data, error } = await supabase.from("field_stories").select("id, title, people_reached, people_screened").eq("id", sourceId).single();
+    const { data, error } = await supabase.from("field_stories").select("id, title, people_reached, people_screened, status").eq("id", sourceId).single();
     if (error || !data) return "The selected field story could not be be found.";
-    if (metricKey === "people_reached" && data.people_reached == null) return "That field story has no people-reached figure to correct.";
+    if (data.status !== "published") return "Only published field stories can be adjusted.";\n    if (metricKey === "people_reached" && data.people_reached == null) return "That field story has no people-reached figure to correct.";
     if (metricKey === "people_screened" && data.people_screened == null) return "That field story has no people-screened figure to correct.";
     if (metricKey !== "people_reached" && metricKey !== "people_screened" && metricKey !== "activities_documented") return "That field story cannot be used for this metric.";
     label = data.title;
