@@ -24,7 +24,7 @@ create or replace function public.normalise_impact_metric_key()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $function$
 begin
   new.metric_key := coalesce(
     nullif(trim(new.metric_key), ''),
@@ -32,7 +32,7 @@ begin
   );
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists impact_metrics_normalise_key on public.impact_metrics;
 create trigger impact_metrics_normalise_key
@@ -135,8 +135,7 @@ $$;
 
 drop trigger if exists field_stories_sync_impact_contributions on public.field_stories;
 create trigger field_stories_sync_impact_contributions
-after insert or update of status, title, slug, activity_date, venue, lga, state, people_reached, people_screened
-or delete on public.field_stories
+after insert or update or delete on public.field_stories
 for each row execute function public.sync_field_story_impact_contributions();
 
 -- Keep verified administrator-entered metrics in the same ledger.
@@ -177,8 +176,7 @@ $$;
 
 drop trigger if exists impact_metrics_sync_contribution on public.impact_metrics;
 create trigger impact_metrics_sync_contribution
-after insert or update of metric_name, metric_key, metric_value, unit, period_start, period_end, source_note, verified, entry_type
-or delete on public.impact_metrics
+after insert or update or delete on public.impact_metrics
 for each row execute function public.sync_admin_impact_contribution();
 
 -- Backfill currently published stories and already verified manual metrics.
