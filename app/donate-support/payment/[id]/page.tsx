@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock3, CreditCard, Landmark, ShieldCheck } fr
 import { createAdminServiceClient } from "../../../../utils/supabase/admin";
 import styles from "./PaymentPage.module.css";
 import CopyableBankDetails from "./CopyableBankDetails";
+import TransferReportButton from "./TransferReportButton";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export default async function DonationPaymentPage({ params }: { params: Promise<
               </div>
             </div>
           </div>
+          <TransferReportButton donationId={donation.id} reference={reference} />
           <div className={styles.notice}><ShieldCheck size={18}/><p><strong>Important:</strong> Your donation remains pending until SUDF verifies the transfer. Keep your transfer receipt and quote reference <strong>{reference}</strong> if you contact the Foundation. Do not treat this page or a bank transfer receipt as an automatic payment confirmation.</p></div>
           <Link href="/donate-support" className={styles.return}>Return to SUDF website</Link>
         </section>

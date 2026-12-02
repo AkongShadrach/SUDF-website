@@ -36,9 +36,23 @@ export default function SupportForm() {
       const isCheckoutDonation = values.supportType === "Financial donation"
         && /^\s*₦?\s*\d[\d,]*(\.\d{1,2})?\s*$/.test(values.amount);
 
-      const endpoint = isCheckoutDonation ? "/api/donations" : "/api/support-enquiries";
-      const payload = isCheckoutDonation
-        ? {
+      // Every support-form submission is saved as an enquiry first, even when
+      // the person also intends to make a financial donation.
+      const supportResponse = await fetch("/api/support-enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const supportResult = await supportResponse.json();
+      if (!supportResponse.ok) {
+        throw new Error(supportResult.error || "We could not save your support enquiry. Please try again.");
+      }
+
+      if (isCheckoutDonation) {
+        const donationResponse = await fetch("/api/donations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             fullName: values.name,
             organisation: values.organisation,
             email: values.email,
@@ -49,21 +63,18 @@ export default function SupportForm() {
             source: "support_form",
             contactConsent: values.consent,
             website: values.website,
+            supportEnquiryId: supportResult.enquiry?.id,
             idempotencyKey: crypto.randomUUID(),
-          }
-        : values;
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "We could not submit your details. Please try again.");
-
-      if (isCheckoutDonation && result.nextUrl) {
-        router.push(result.nextUrl);
-        return;
+          }),
+        });
+        const donationResult = await donationResponse.json();
+        if (!donationResponse.ok) {
+          throw new Error(donationResult.error || "Your support enquiry was saved, but payment options could not be prepared. Please contact the Foundation and quote your email address.");
+        }
+        if (donationResult.nextUrl) {
+          router.push(donationResult.nextUrl);
+          return;
+        }
       }
 
       setStatus("success");
@@ -77,7 +88,7 @@ export default function SupportForm() {
     }
   }
 
-  const isReadyForPayment = values.supportType === "Financial donation" && Boolean(values.amount.trim());
+  const isReadyForPayment = values.supportType === "Financial donation" && /^\s*₦?\s*\d[\d,]*(\.\d{1,2})?\s*$/.test(values.amount);
 
   return (
     <form className="support-form" onSubmit={handleSubmit}>

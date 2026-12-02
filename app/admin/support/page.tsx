@@ -8,7 +8,7 @@ export default async function SupportEnquiriesPage() {
   const supabase = createAdminServiceClient();
   const { data, error } = await supabase
     .from("support_enquiries")
-    .select("id,name,email,phone,organisation,support_type,support_area,indicative_amount,message,status,contact_consent,created_at")
+    .select("id,name,email,phone,organisation,support_type,support_area,indicative_amount,message,status,contact_consent,created_at,donation_id")
     .order("created_at", { ascending: false })
     .limit(200);
 
