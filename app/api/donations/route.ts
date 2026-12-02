@@ -127,6 +127,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We could not create your donation record. Please try again." }, { status: 500 });
     }
 
+    // A pending manual-bank payment row makes the chosen payment route explicit
+    // in the admin register from the moment the donor opens the transfer page.
+    const { error: paymentError } = await supabase.from("donation_payments").insert({
+      donation_id: donation.id,
+      provider: "manual_bank",
+      payment_method: "bank_transfer",
+      amount: Number(amount.toFixed(2)),
+      currency: "NGN",
+      status: "pending",
+    });
+    if (paymentError) {
+      console.error("SUDF initial bank payment record failed:", paymentError.message);
+    }
+
     return NextResponse.json({
       ok: true,
       donation,
