@@ -4,7 +4,7 @@ alter table public.donations
   add column if not exists donation_reference text;
 
 update public.donations
-set donation_reference = 'SUDF-' || upper(substr(replace(id::text, '-', ''), 1, 8))
+set donation_reference = upper(substr(id::text, 1, 8))
 where donation_reference is null;
 
 alter table public.donations
