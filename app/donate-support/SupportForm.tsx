@@ -88,7 +88,7 @@ export default function SupportForm() {
     }
   }
 
-  const isReadyForPayment = values.supportType === "Financial donation" && Boolean(values.amount.trim());
+  const isReadyForPayment = values.supportType === "Financial donation" && /^\\s*₦?\\s*\\d[\\d,]*(\\.\\d{1,2})?\\s*$/.test(values.amount);
 
   return (
     <form className="support-form" onSubmit={handleSubmit}>
