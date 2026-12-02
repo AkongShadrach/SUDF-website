@@ -94,12 +94,19 @@ export default function AdminContentManager({ section, title, description, initi
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(loadError ? { kind: "error", text: loadError } : null);
   const [formOpen, setFormOpen] = useState(false);
   const formPanelRef = useRef<HTMLElement | null>(null);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
   const sectionFields = fields[section];
 
   useEffect(() => {
     if (!formOpen) return;
     formPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [formOpen]);
+
+  useEffect(() => {
+    if (notice?.kind !== "error") return;
+    noticeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [notice]);
+
   const metricLabels: Record<string,string> = { "People reached":"People reached", "People screened":"People screened", "Communities engaged":"Communities reached", "Activities documented":"Activities held" };
 
   const filteredItems = useMemo(() => {
@@ -200,7 +207,7 @@ export default function AdminContentManager({ section, title, description, initi
           <div><strong>Activities held</strong><span>Documented outreach or programme activities</span></div>
         </div>
       </section>}
-      {notice && <div className={notice.kind === "error" ? styles.error : styles.success} role="status">{notice.text}</div>}
+      {notice && <div ref={noticeRef} className={notice.kind === "error" ? styles.error : styles.success} role="status">{notice.text}</div>}
 
       {formOpen && <section ref={formPanelRef} className={styles.formPanel} style={{ scrollMarginTop: "24px" }}>
         <div className={styles.formHeading}><div><p className={styles.eyebrow}>{editing ? "EDIT RECORD" : "NEW RECORD"}</p><h2>{editing ? "Update content" : "Create content"}</h2></div><button className={styles.iconButton} type="button" onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
@@ -241,7 +248,7 @@ export default function AdminContentManager({ section, title, description, initi
             <label key={field.name} className={field.type === "textarea" ? styles.wide : ""}>
             <span>{field.label}{field.required ? " *" : ""}</span>
             {field.type === "textarea" ? <textarea required={field.required} rows={5} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />
-              : field.type === "select" ? <select value={String(values[field.name] ?? "draft")} onChange={(event) => updateField(field.name, event.target.value)}>{field.options?.map((option) => <option key={option} value={option}>{field.name === "metric_name" ? metricLabels[option] ?? option : option.replaceAll("_", " ")}</option>)}</select>
+              : field.type === "select" ? <select required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)}>{field.required && <option value="">Select {field.label.toLowerCase()}</option>}{field.options?.map((option) => <option key={option} value={option}>{field.name === "metric_name" ? metricLabels[option] ?? option : option.replaceAll("_", " ")}</option>)}</select>
               : field.type === "checkbox" ? <input type="checkbox" checked={Boolean(values[field.name])} onChange={(event) => updateField(field.name, event.target.checked)} />
               : <input type={field.type ?? "text"} required={field.required} value={String(values[field.name] ?? "")} onChange={(event) => updateField(field.name, event.target.value)} />}
             </label>
