@@ -157,7 +157,7 @@ export default function DonationsManager({ initialDonations, loadError, relatedE
               <td className={styles.amount}>{money(item.amount, item.currency)}</td>
               <td>{item.purpose}</td>
               <td><span className={item.payment?.status === "under_review" ? styles.reportedPayment : styles.paymentStatus}>{item.payment?.status === "under_review" ? "Transfer reported" : item.payment?.status ?? "Not started"}</span><small>{item.payment?.provider ?? "—"}</small></td>
-              <td><span className={styles[item.status]}>{item.status.replaceAll("_", " ")}</span></td>
+              <td><span className={styles[item.status]}>{item.status === "pledged" && item.expected_payment_date && item.expected_payment_date < new Date().toISOString().slice(0, 10) ? "pledged · overdue" : item.status.replaceAll("_", " ")}</span></td>
               <td><span className={styles.date}><CalendarDays size={13}/>{new Date(item.created_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}</span></td>
               <td><button type="button" className={styles.view} onClick={() => setSelected(item)} aria-label={`View donation from ${item.donor?.full_name ?? "donor"}`}><Eye size={16}/></button></td>
             </tr>)}</tbody>
