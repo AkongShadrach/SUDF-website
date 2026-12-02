@@ -213,7 +213,7 @@ begin
   for r in select * from public.impact_metrics where verified = true and metric_value is not null loop
     insert into public.impact_contributions
       (metric_key, amount, contribution_date, source_type, source_id, source_label, metadata)
-    values (r.metric_key, r.metric_value, coalesce(r.period_end, r.period_start, current_date),
+    values (r.metric_key, case when r.entry_type = 'adjustment' then -abs(r.metric_value) else r.metric_value end, coalesce(r.period_end, r.period_start, current_date),
       'admin_metric', r.id, r.metric_name,
       jsonb_build_object('entry_type', r.entry_type, 'period_start', r.period_start,
         'period_end', r.period_end, 'source_note', r.source_note))
