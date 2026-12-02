@@ -11,7 +11,7 @@ export default async function DonationsPage() {
   const supabase = createAdminServiceClient();
   const { data: donations, error } = await supabase
     .from("donations")
-    .select("id,donation_reference,donor_id,amount,currency,purpose,message,source,status,created_at,updated_at")
+    .select("id,donation_reference,donor_id,amount,currency,purpose,message,source,status,created_at,updated_at,pledge_contact_name,pledged_amount,expected_payment_date,pledge_note,pledged_at,pledged_by")
     .order("created_at", { ascending: false })
     .limit(500);
 
