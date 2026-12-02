@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Fragment, useMemo, useState } from "react";
+import { FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Edit3, LoaderCircle, Plus, Search, Trash2, X } from "lucide-react";
 import styles from "./AdminContentManager.module.css";
@@ -93,7 +93,13 @@ export default function AdminContentManager({ section, title, description, initi
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(loadError ? { kind: "error", text: loadError } : null);
   const [formOpen, setFormOpen] = useState(false);
+  const formPanelRef = useRef<HTMLElement | null>(null);
   const sectionFields = fields[section];
+
+  useEffect(() => {
+    if (!formOpen) return;
+    formPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [formOpen]);
   const metricLabels: Record<string,string> = { "People reached":"People reached", "People screened":"People screened", "Communities engaged":"Communities reached", "Activities documented":"Activities held" };
 
   const filteredItems = useMemo(() => {
@@ -196,7 +202,7 @@ export default function AdminContentManager({ section, title, description, initi
       </section>}
       {notice && <div className={notice.kind === "error" ? styles.error : styles.success} role="status">{notice.text}</div>}
 
-      {formOpen && <section className={styles.formPanel}>
+      {formOpen && <section ref={formPanelRef} className={styles.formPanel} style={{ scrollMarginTop: "24px" }}>
         <div className={styles.formHeading}><div><p className={styles.eyebrow}>{editing ? "EDIT RECORD" : "NEW RECORD"}</p><h2>{editing ? "Update content" : "Create content"}</h2></div><button className={styles.iconButton} type="button" onClick={() => setFormOpen(false)} aria-label="Close form"><X size={19}/></button></div>
         <form onSubmit={save} className={styles.formGrid}>
           {section === "impact" && (
