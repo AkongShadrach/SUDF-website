@@ -158,7 +158,7 @@ begin
       (metric_key, amount, contribution_date, source_type, source_id, source_label,
        is_active, is_verified, metadata)
     values
-      (new.metric_key, new.metric_value,
+      (new.metric_key, case when new.entry_type = 'adjustment' then -abs(new.metric_value) else new.metric_value end,
        coalesce(new.period_end, new.period_start, current_date),
        'admin_metric', new.id, new.metric_name,
        true, true,
