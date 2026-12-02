@@ -110,8 +110,8 @@ export async function POST(request: Request) {
 
     if (resendKey && fromEmail && recipients.length) {
       const amount = new Intl.NumberFormat("en-NG", { style: "currency", currency: donation.currency || "NGN" }).format(Number(donation.amount));
-      const reference = donation.donation_reference.replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character] || character);
-      const safeAmount = amount.replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character] || character);
+      const reference = donation.donation_reference.replace(/[&<>"]/g, (character: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character] || character);
+      const safeAmount = amount.replace(/[&<>"]/g, (character: string) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character] || character);
       const dashboardUrl = new URL("/admin/donations", request.url).toString();
       const emailHtml = [
         '<div style="margin:0;padding:32px 12px;background:#f3f6f3;font-family:Arial,Helvetica,sans-serif;color:#24352d;">',
