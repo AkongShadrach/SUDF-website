@@ -14,3 +14,15 @@
 
 .method .bankDetails{margin-left:-53px;width:calc(100% + 53px)}
 .copyText .transferNarrationHint{display:block;margin-top:4px;color:#c62828;font-size:11px;font-weight:700;line-height:1.4;letter-spacing:.01em;text-transform:none}
+
+.reportTransfer{margin-top:14px;padding:17px 18px;border:1px solid #e0e7e2;border-radius:15px;background:#fbfcfa}
+.reportTransfer>p,.reportConfirm p{margin:0 0 12px;color:#68756f;font-size:13px;line-height:1.6}
+.reportButton{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border:1px solid #0b3b2e;border-radius:999px;background:#0b3b2e;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.reportButton:disabled,.reportCancel:disabled{opacity:.6;cursor:wait}
+.reportConfirm{display:grid;gap:10px}.reportConfirm>strong{color:#1c3028;font-size:15px}.reportConfirm>div{display:flex;flex-wrap:wrap;gap:9px}
+.reportCancel{min-height:44px;padding:0 18px;border:1px solid #dce3df;border-radius:999px;background:#fff;color:#456057;font-weight:700;cursor:pointer}
+.reportError{margin:10px 0 0!important;color:#b42318!important;font-size:12px!important}
+.reportSuccess{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:17px;border:1px solid #cfe4d5;border-radius:15px;background:#f0f8f2;color:#23734b}
+.reportSuccess>svg{flex:0 0 auto}.reportSuccess strong{color:#174b32;font-size:15px}.reportSuccess p{margin:6px 0 10px;color:#4f6659;font-size:13px;line-height:1.6}.reportSuccess span{display:inline-flex;align-items:center;gap:5px;color:#916a19;font-size:11px;font-weight:800}
+.spin{animation:sudf-spin 1s linear infinite}@keyframes sudf-spin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.reportButton{width:100%}.reportConfirm>div{display:grid}.reportCancel{width:100%}}
