@@ -107,13 +107,13 @@ export async function POST(request: Request) {
       source,
       status: "pending",
       idempotency_key: idempotencyKey || null,
-    }).select("id,status,amount,currency").single();
+    }).select("id,donation_reference,status,amount,currency").single();
 
     // When the browser retries the same submission, return its original donation.
     if (idempotencyKey) {
       const { data: existing } = await supabase
         .from("donations")
-        .select("id,status,amount,currency")
+        .select("id,donation_reference,status,amount,currency")
         .eq("idempotency_key", idempotencyKey)
         .maybeSingle();
       if (existing) {
