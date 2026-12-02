@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Activity, BookOpen, CalendarDays, FileText, HandHeart, LayoutDashboard, LogOut, Mail, Menu, Newspaper, Settings, Users, X, ClipboardList, Wallet } from "lucide-react";
+import { Activity, BookOpen, CalendarDays, ExternalLink, FileText, HandHeart, LayoutDashboard, LogOut, Mail, Menu, Newspaper, Settings, Users, X, ClipboardList, Wallet } from "lucide-react";
 import { createClient } from "../../utils/supabase/client";
 type SudfAdminContext = { userId: string; email: string; role: "super_admin" | "content_editor" | "admin_email" };
 
@@ -39,6 +39,7 @@ export default function AdminShell({ admin, children }: { admin: SudfAdminContex
     <div className="sudf-admin-app">
       <aside className={menuOpen ? "sudf-admin-sidebar is-open" : "sudf-admin-sidebar"}>
         <Link href="/admin" className="sudf-admin-brand" onClick={() => setMenuOpen(false)}><span>SUDF</span><small>ADMINISTRATION</small></Link>
+        <a href="https://sudf.org.ng" target="_blank" rel="noopener noreferrer" className="sudf-admin-public-site-link" aria-label="Visit the public SUDF website (opens in a new tab)"><ExternalLink size={16} aria-hidden="true"/><span>Visit Public Website</span></a>
         <div className="sudf-admin-nav-label">WORKSPACE</div>
         <nav aria-label="Administration navigation">
           {visibleLinks.map(({ label, href, icon: Icon }) => (
