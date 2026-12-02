@@ -117,6 +117,15 @@ export async function POST(request: Request) {
         .eq("idempotency_key", idempotencyKey)
         .maybeSingle();
       if (existing) {
+        const { data: existingPayment } = await supabase.from("donation_payments")
+          .select("id").eq("donation_id", existing.id).limit(1).maybeSingle();
+        if (!existingPayment) {
+          const { error: retryPaymentError } = await supabase.from("donation_payments").insert({
+            donation_id: existing.id, provider: "manual_bank", payment_method: "bank_transfer",
+            amount: Number(existing.amount), currency: "NGN", status: "pending",
+          });
+          if (retryPaymentError) console.error("SUDF retry bank payment record failed:", retryPaymentError.message);
+        }
         return NextResponse.json({ ok: true, donation: existing, nextUrl: `/donate-support/payment/${existing.id}` });
       }
     }
