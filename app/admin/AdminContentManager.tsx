@@ -76,8 +76,14 @@ function makeSlug(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+type AdjustmentTargets = {
+  adminMetrics: Array<{ id: string; metric_name: string; metric_value: number | null; unit: string | null; entry_type: string; verified: boolean; period_end: string | null }>;
+  fieldStories: Array<{ id: string; title: string; people_reached: number | null; people_screened: number | null; activity_date: string | null; status: string }>;
+};
+
 export default function AdminContentManager({ section, title, description, initialItems, loadError, adjustmentTargets }: {
   section: Section; title: string; description: string; initialItems: Item[]; loadError: string | null;
+  adjustmentTargets?: AdjustmentTargets;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
