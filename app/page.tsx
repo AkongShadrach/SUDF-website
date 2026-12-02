@@ -62,10 +62,12 @@ export default async function Home() {
     { data: publishedProgrammes },
     { data: publishedGallery },
     { data: publishedFieldStories },
+    { data: impactMetricTotals },
   ] = await Promise.all([
     supabase.from("programs").select("id,title,slug,summary,description,status").eq("status", "published").order("created_at", { ascending: false }),
     supabase.from("gallery_items").select("id,title,caption,image_url,category,display_order").eq("status", "published").order("display_order", { ascending: true }).order("created_at", { ascending: false }),
     supabase.from("field_stories").select("id,title,slug,excerpt,activity_date,venue,lga,state,activity_type,cover_image_url,people_reached,people_screened,is_featured").eq("status", "published").order("is_featured", { ascending: false }).order("activity_date", { ascending: false }),
+    supabase.from("impact_metric_totals").select("metric_key,metric_value"),
   ]);
 
   return (
@@ -199,36 +201,22 @@ export default async function Home() {
           </article>
         </div>
         {(() => {
-          const stories = publishedFieldStories ?? [];
-          const sumReported = (field: "people_reached" | "people_screened") => {
-            const reported = stories.filter((story) => story[field] !== null && story[field] !== undefined);
-            return reported.length
-              ? reported.reduce((total, story) => total + Math.max(0, Number(story[field]) || 0), 0)
-              : null;
-          };
-          const communities = new Set(
-            stories
-              .map((story) => [story.venue, story.lga, story.state].filter(Boolean).join("|").trim().toLocaleLowerCase())
-              .filter(Boolean)
-          );
+          const totals = new Map((impactMetricTotals ?? []).map((metric) => [metric.metric_key, Number(metric.metric_value)]));
           const metrics = [
-            { label: "People reached", value: sumReported("people_reached") },
-            { label: "People screened", value: sumReported("people_screened") },
-            { label: "Communities engaged", value: communities.size || null },
-            { label: "Activities documented", value: stories.length },
+            { label: "People reached", value: totals.get("people_reached") ?? 0 },
+            { label: "People screened", value: totals.get("people_screened") ?? 0 },
+            { label: "Communities engaged", value: totals.get("communities_engaged") ?? 0 },
+            { label: "Activities documented", value: totals.get("activities_documented") ?? 0 },
           ];
           return (
-            <>
-              <div className="metrics">
-                {metrics.map((metric) => (
-                  <div key={metric.label}>
-                    <strong>{metric.value === null ? "—" : metric.value.toLocaleString("en-NG")}</strong>
-                    <span>{metric.label}</span>
-                  </div>
-                ))}
-              </div>
-              
-            </>
+            <div className="metrics">
+              {metrics.map((metric) => (
+                <div key={metric.label}>
+                  <strong>{metric.value.toLocaleString("en-NG")}</strong>
+                  <span>{metric.label}</span>
+                </div>
+              ))}
+            </div>
           );
         })()}
       </section>
