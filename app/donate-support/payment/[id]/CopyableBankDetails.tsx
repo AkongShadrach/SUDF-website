@@ -47,6 +47,7 @@ export default function CopyableBankDetails({ reference }: { reference: string }
         <div className={styles.copyText}>
           <span>Payment reference number</span>
           <strong className={styles.accountNumber}>{reference}</strong>
+          <small className={styles.transferNarrationHint}>Use as transfer narration</small>
         </div>
         <button
           type="button"
