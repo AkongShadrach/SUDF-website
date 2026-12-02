@@ -6,7 +6,7 @@ const definitions = {
   programmes: { table: "programs", fields: ["title", "slug", "summary", "description", "status"], required: ["title", "slug"] },
   events: { table: "events", fields: ["title", "slug", "description", "starts_at", "ends_at", "location", "registration_url", "status"], required: ["title", "slug"] },
   news: { table: "news", fields: ["title", "slug", "excerpt", "body", "status", "published_at"], required: ["title", "slug"] },
-  impact: { table: "impact_metrics", fields: ["metric_name", "metric_value", "unit", "period_start", "period_end", "source_note", "verified"], required: ["metric_name"] },
+  impact: { table: "impact_metrics", fields: ["metric_name", "metric_value", "unit", "period_start", "period_end", "source_note", "verified", "entry_type"], required: ["metric_name"] },
 } as const;
 
 type Section = keyof typeof definitions;
