@@ -109,6 +109,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ sec
   }
 
   const supabase = createAdminServiceClient();
+  if (definition.table === "impact_metrics") {
+    const adjustmentError = await validateAdjustment(supabase, input, values);
+    if (adjustmentError) return NextResponse.json({ error: adjustmentError }, { status: 400 });
+  }
   const { data, error } = await supabase.from(definition.table).insert(values).select("*").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   refreshContent((await params).section);
@@ -130,6 +134,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ se
   }
 
   const supabase = createAdminServiceClient();
+  if (definition.table === "impact_metrics") {
+    const adjustmentError = await validateAdjustment(supabase, input, values);
+    if (adjustmentError) return NextResponse.json({ error: adjustmentError }, { status: 400 });
+  }
   const { data, error } = await supabase.from(definition.table).update(values).eq("id", input.id).select("*").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   refreshContent((await params).section);
