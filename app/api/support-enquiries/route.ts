@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
       .eq("is_active", true)
       .in("role", ["super_admin", "admin_email"]);
     const recipients = [...new Set((admins || []).map((admin) => admin.email)
-      .filter((address): address is string => typeof address === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(address)))];
+      .filter((address): address is string => typeof address === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)))];
     const resendKey = process.env.RESEND_API_KEY;
     const fromEmail = process.env.RESEND_FROM_EMAIL;
 
