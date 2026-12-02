@@ -28,7 +28,7 @@ export async function PATCH(request: Request) {
     .from("support_enquiries")
     .update({ status })
     .eq("id", id)
-    .select("id,name,email,phone,organisation,support_type,support_area,indicative_amount,message,status,contact_consent,created_at")
+    .select("id,name,email,phone,organisation,support_type,support_area,indicative_amount,message,status,contact_consent,created_at,donation_id")
     .single();
 
   if (error) return NextResponse.json({ error: "The enquiry status could not be updated." }, { status: 400 });
