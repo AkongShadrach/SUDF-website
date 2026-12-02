@@ -57,7 +57,7 @@ export default function SupportForm() {
             organisation: values.organisation,
             email: values.email,
             phone: values.phone,
-            amount: values.amount.replace(/[₦,\\s]/g, ""),
+            amount: values.amount.replace(/[₦,\s]/g, ""),
             purpose: values.supportArea,
             message: values.message,
             source: "support_form",
