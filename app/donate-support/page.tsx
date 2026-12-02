@@ -29,7 +29,7 @@ export default function DonateSupportPage() {
       <section className="support-more support-more-reference section">
         <div className="support-more-heading">
           <p className="eyebrow">MORE THAN FUNDING</p>
-          <h2>Support the work. Expand the reach</h2>
+          <h2>Support the work Expand the reach</h2>
           <p>Support for SUDF can take different forms. You may wish to contribute towards community screening, help strengthen health education, support people living with diabetes or provide practical resources for outreach.</p>
         </div>
         <div className="support-options-grid">
