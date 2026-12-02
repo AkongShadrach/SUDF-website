@@ -126,7 +126,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ item: updatedDonation, payment: paymentWrite.data });
   }
 
-  const allowedStatuses = ["pledged", "cancelled", "manual_review"] as const;
+  const allowedStatuses = ["cancelled", "manual_review"] as const;
   if (typeof status !== "string" || !allowedStatuses.includes(status as (typeof allowedStatuses)[number])) {
     return NextResponse.json({ error: "A permitted donation status is required." }, { status: 400 });
   }
