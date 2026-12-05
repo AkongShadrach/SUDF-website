@@ -26,12 +26,14 @@ const teamMembers = [
   },
   {
     name: "Edmond Oka",
+    photo: "/team/edmon-oka.png",
     role: "Head of Programmes and Events",
     group: "PROGRAMMES AND OUTREACH",
     bio: "Edmond leads the planning and delivery of SUDF’s programmes and events, including community outreach, screening initiatives and awareness activities.",
   },
   {
-    name: "Akamba Otu",
+    name: "Eld. Akamba Otu",
+    photo: "/team/eld-akamba-otu.png",
     role: "Head of Public Health Administration",
     group: "PROGRAMMES AND OUTREACH",
     bio: "Akamba coordinates the public health administration behind SUDF’s screening, education and referral initiatives and supports collaboration with healthcare partners.",
@@ -63,6 +65,7 @@ const teamMembers = [
   },
   {
     name: "Emmanuel Oka",
+    photo: "/team/emmanuel-oka.png",
     role: "Head of Strategic Planning and Capacity Building",
     group: "STRATEGY AND CAPACITY BUILDING",
     bio: "Emmanuel leads strategic planning and coordinates training and professional development for staff and volunteers.",
